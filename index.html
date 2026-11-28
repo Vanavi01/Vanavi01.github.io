@@ -228,7 +228,7 @@ footer{padding:28px 0 40px;color:var(--ink-2);font-size:14px}
 .stage-media > *{animation:fadeIn .5s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .counter{position:absolute;right:12px;bottom:12px;z-index:2;font:700 13px/1 var(--sans);padding:7px 11px;border-radius:999px;color:var(--ink);background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.caption{margin:10px 2px 12px;color:var(--ink-2);font-size:14.5px;min-height:1.4em}
+.caption{margin:10px 2px 12px;color:var(--ink-2);font-size:14.5px;line-height:1.4;min-height:2.8em}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .thumb{flex:0 0 84px;height:64px;border-radius:12px;overflow:hidden;cursor:pointer;padding:0;border:2px solid transparent;background:var(--sand);color:var(--ink-2);font:700 12px var(--sans);opacity:.7}
 .thumb img{width:100%;height:100%;object-fit:cover}
@@ -374,14 +374,29 @@ const PROJECTS = [
     date: "2025-12",
     priority: 1,
     featured: true,
-    summary: "Designed and built a remotely controlled robot, integrating the mechanical structure, drive system, and control electronics.",
+    summary: "A web-controlled robot that drives in all directions, carries a payload of up to 1 kg, and senses the load's weight with a strain gauge and LED feedback.",
     industries: ["Robotics", "Mechatronics"],
-    skills: ["Mechatronics", "Prototyping", "Integration"],
-    cover: "https://sites.tufts.edu/victoranavian/files/2026/02/PXL_20251215_174809618-e1770056942572-768x533.jpg",
+    skills: ["Raspberry Pi", "Python / Flask", "Strain gauges", "Op-amp circuits", "HTML / JavaScript"],
+    cover: "Images/rcrobot7.jpg",
     media: [
-      { type: "image", src: "https://sites.tufts.edu/victoranavian/files/2026/02/PXL_20251215_174809618-e1770056942572-768x533.jpg", caption: "" }
+      { type: "image", src: "Images/rcrobot7.jpg", caption: "The finished robot with its payload arm and carrying tray." },
+      { type: "image", src: "Images/rcrobot6.jpg", caption: "Top view: MakerBeam aluminum frame, drive electronics, and pulley-driven arm." },
+      { type: "image", src: "Images/rcrobot8.jpg", caption: "The robot ready to lift and carry its payload." },
+      { type: "image", src: "Images/rcrobot1.jpg", caption: "Wiring up the Raspberry Pi to the H-bridge motor driver circuit." },
+      { type: "image", src: "Images/rcrobot2.jpg", caption: "Mocking up the lever arm and payload tray on the drive wheels." },
+      { type: "image", src: "Images/rcrobot3.jpg", caption: "Determining the location for the cut in the arm." },
+      { type: "image", src: "Images/rcrobot4.jpg", caption: "Load cell, op-amp amplifier, and LED weight indicators on the breadboard." },
+      { type: "image", src: "Images/rcrobot5.jpg", caption: "Schematic for the op-amp circuit that amplifies the load cell signal." },
+      { type: "image", src: "Images/rcrobot9.jpg", caption: "Full system schematic for the robot." }
     ],
-    sections: { summary: "", challenges: "", process: "", outcome: "", takeaways: "" },
+    sections: {
+      summary: "The objective of this project was to design and build a remotely controlled robot capable of moving forward, backward, and turning left and right while transporting a payload of up to 1 kg. The robot was also required to sense the weight of the payload and provide real-time feedback on the measured load, per the project specification.\n\nOur final robot successfully integrated mechanical design, electronics, and embedded software to achieve reliable motion control, weight sensing, and remote operation through a web-based interface.\n\n(In collaboration with Yuta Kaneko)",
+      challenges: "- Integrating multiple hardware platforms and programming environments into one cohesive system. Coordinating communication between a Raspberry Pi and an ESP32 required a careful separation of responsibilities between digital control, analog sensing, and user interaction.\n- Accurately measuring weight with a strain gauge. The lever arm exerted a lot of torque on our motors, but the strain gauge also had to work properly, so it took trial and error to find a favorable configuration.\n- Making the remote control responsive in real time, since the Raspberry Pi server had to handle continuous requests. Our first web remote sent a single request per button press, so the robot kept doing the last requested action until a new one came through.",
+      process: "We built the robot's frame primarily from 10 mm x 10 mm MakerBeam aluminum rails for structural rigidity and modularity. The rails let us easily change motor placement and weight distribution to fine-tune the robot.\n\nThe robot's motion and arm control ran on a Raspberry Pi programmed in Python with the Flask framework. Digital output pins on the Pi drove homemade motor drivers and L298N motor drivers to spin the motors forward and backward, and Flask let the Pi act as a lightweight web server for remote control from a webpage. Turning used a combination of inputs: for example, turning left powered the left motor backward and the right motor forward.\n\nTo measure payload weight, we mounted a load cell onto a metal arm that had been cut and bolted back together with the gauge in series. This allowed controlled deflection and ensured the load cell experienced the same strain as the arm. An operational amplifier circuit boosted the load cell signal into a usable voltage range, which a microcontroller read as an analog input.\n\nBased on calibrated voltage ranges, a different LED lights up for each load:\n\n- No load: default state, no LED lit\n- Light weight: green LED\n- Medium weight: yellow LED\n- Heavy weight: red LED\n\nRemote control used an HTML, CSS, and JavaScript webpage. While a button is held, it continuously sends requests to the Raspberry Pi server, and releasing it sends a stop command, so the user can drive the robot and operate the arm in real time from any remote device.",
+      outcome: "Our robot moved in all required directions, lifted and transported payloads of up to 1 kg, and accurately detected weight changes.\n\nThe load cell system reliably distinguished between weight ranges, and the LED feedback gave immediate visual confirmation of the measured load.\n\nThe web-based remote interface allowed smooth, responsive control of the robot without any physical input devices.",
+      takeaways: "This project was a tremendous learning opportunity, giving me hands-on experience with embedded systems, analog signal conditioning, and microcontroller programming. It made me a more effective communicator, collaborator, and engineer overall.\n\nThe project also strengthened my debugging skills in multidisciplinary systems and highlighted the value of thoughtful design in robotics and electromechanical systems.",
+      skills: "- Embedded systems programming with Python and Flask on a Raspberry Pi\n- Motor control with H-bridge and L298N motor drivers\n- Strain gauge / load cell integration and calibration\n- Analog signal conditioning with op-amp circuits\n- Web interface development with HTML, CSS, and JavaScript\n- Debugging multidisciplinary electromechanical systems"
+    },
     docs: [],
     links: []
   },
