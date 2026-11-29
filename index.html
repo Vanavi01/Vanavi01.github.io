@@ -103,7 +103,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* Hero */
 .hero{position:relative;overflow:hidden;padding:clamp(48px,9vw,110px) 0 clamp(48px,7vw,80px)}
-.hero-drawing{position:absolute;right:-4%;top:50%;transform:translateY(-50%);width:min(980px,82vw);opacity:.55;mix-blend-mode:var(--drawing-blend);filter:var(--drawing-filter);pointer-events:none}
+.hero-drawing{position:absolute;right:-4%;top:50%;transform:translateY(-50%);width:min(980px,82vw);opacity:.55;mix-blend-mode:var(--drawing-blend);filter:var(--drawing-filter);pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
 .hero-panel{max-width:620px;padding:clamp(26px,4vw,44px)}
 .hero-kicker{margin:0 0 6px;color:var(--aqua-ink);font-weight:600;font-size:15px}
 .hero h1{margin:0;font-family:var(--serif);font-weight:500;letter-spacing:-.02em;font-size:clamp(46px,8vw,88px);line-height:.98}
@@ -300,7 +300,7 @@ const CONFIG = {
   tagline: "Mechanical engineering student at Tufts University",
   intro: "I design and build products where mechanics, electronics, and the people using them meet, from carbon fiber parts for a solar car to custom guitar pedals.",
   focusAreas: ["Robotics", "Mechatronics", "Product design"],
-  heroDrawing: "https://sites.tufts.edu/victoranavian/files/2025/10/Screenshot-2025-10-05-143629-1240x613.png",
+  heroDrawing: "Images/backdrop.png",
   about: [
     "Hi, I’m Victor Nikishima Anavian, a mechanical engineering major at Tufts University with a passion for product design, mechatronics, and problem-solving.",
     "I love building things for my other hobbies and as an artistic outlet. Recently, I’ve worked on projects ranging from custom electronics, like a Split-Flap display, to a functioning table-tennis pc game."
@@ -427,14 +427,26 @@ const PROJECTS = [
     featured: true,
     award: "Most Innovative award",
     role: "Mechanical Lead",
-    summary: "Designed and prototyped an assistive device during a hackathon, earning the event’s Most Innovative award.",
+    summary: "A nasal medicine delivery device that helps a client with congenital hand differences self-administer nasal spray, designed, prototyped, and pitched in a week-long hackathon and awarded Most Innovative.",
     industries: ["Medical & assistive", "Consumer products"],
-    skills: ["Rapid prototyping", "User-centered design"],
-    cover: "https://sites.tufts.edu/victoranavian/files/2025/09/lisa-final-prototype-1.png",
+    skills: ["Human-centered design", "User interviews", "Rapid prototyping", "CAD", "Ergonomics & accessibility", "Pitching"],
+    cover: "Images/hackathon1.png",
     media: [
-      { type: "image", src: "https://sites.tufts.edu/victoranavian/files/2025/09/lisa-final-prototype-1.png", caption: "Final prototype" }
+      { type: "image", src: "Images/hackathon1.png", caption: "The final prototype: a metal and wood frame built around the client's nasal spray bottle." },
+      { type: "image", src: "Images/hackathon6.png", caption: "Our client trying the prototype during testing." },
+      { type: "image", src: "Images/hackathon2.png", caption: "A pump-style hand sanitizer stand, one of the mechanisms we studied for inspiration." },
+      { type: "image", src: "Images/hackathon3.png", caption: "Brainstorming concepts with the team at the whiteboard." },
+      { type: "image", src: "Images/hackathon4.png", caption: "An early whiteboard sketch of the spray mechanism." },
+      { type: "image", src: "Images/hackathon5.png", caption: "CAD model of the device's frame, bottle holder, and arm." }
     ],
-    sections: { summary: "", challenges: "", process: "", outcome: "Won the hackathon’s Most Innovative award.", takeaways: "" },
+    sections: {
+      summary: "In a week-long assistive technology engineering hackathon, my five-person team designed a nasal medicine delivery device for an assigned client with congenital hand differences. The challenge was to help the client self-administer nasal spray for allergies, a daily task that becomes a real barrier without full hand dexterity.\n\nThe design had to improve the client's quality of life and independence, be intuitive to use, and be ready as a working prototype and pitch by the end of the week. Our nasal medicine delivery device was awarded Most Innovative for its creativity and functionality.",
+      challenges: "- Designing for one specific person. The barriers came from the client's own hand differences, so the design had to fit how the client actually grips and moves, not a typical hand.\n- Operating a small spray pump. Nasal spray bottles are built to be pinched and pressed with the fingers, which was exactly the motion the client found hardest.\n- Balancing function and ease of use. Each concept had to spray reliably while staying simple and intuitive enough to use independently.\n- Working within a week. User research, ideation, prototyping, testing, and the final pitch all had to fit into a single week.",
+      process: "We started with user research, interviewing the client and analyzing the daily activities that created barriers, so the design would solve the client's real problem rather than an assumed one.\n\nIn ideation, we brainstormed and sketched several concepts on the whiteboard, looking for a balance between function and ease of use. We also studied existing mechanisms for inspiration, like pump-style hand sanitizer stands that let people dispense without a fine grip.\n\nFor prototyping, we modeled the delivery device in CAD, then built a rapid prototype from accessible materials: a perforated metal frame with wooden dowels and blocks, built around the client's nasal spray bottle. We iterated on it using feedback from peers and mentors.\n\nIn testing, we simulated real-world use to evaluate ergonomics and how the client interacted with the device, and the client tried the prototype directly.\n\nFinally, we delivered a concise pitch that highlighted the design's unique value and its potential impact on the client's independence.",
+      outcome: "Our design won the hackathon's Most Innovative award for its creativity and functionality.\n\nThe working prototype let the client try the device firsthand, and the project showed how human factors engineering can make everyday tasks more inclusive and accessible.",
+      takeaways: "This project deepened my understanding of how human factors engineering can improve inclusivity and accessibility. Designing for a single, real user made every decision concrete: a design only succeeds if that person can use it comfortably and independently.\n\nIt also reinforced the value of empathy-driven design, and taught me how much a team can accomplish when it prototypes and iterates quickly under a tight deadline.",
+      skills: "- Human-centered design for a specific user\n- Ergonomics and accessibility considerations\n- User interviews and needs analysis\n- Rapid prototyping and iteration\n- Team collaboration under time constraints\n- Communicating with clients and pitching a design"
+    },
     docs: [],
     links: []
   },
@@ -489,18 +501,25 @@ const PROJECTS = [
   },
   {
     id: "cookie-dispenser",
-    title: "Cookie Dispenser",
+    title: "Product Teardown: Cookie Dispenser",
     date: "2025-01",
     priority: 5,
     featured: true,
-    summary: "A mechanical cookie dispenser, taken from concept through design and build.",
+    summary: "A teardown and full SolidWorks reconstruction of a cookie press, studying how its trigger turns the rotation of a hand squeeze into the linear motion that pushes out dough.",
     industries: ["Consumer products", "CAD"],
-    skills: ["Mechanism design", "Prototyping"],
-    cover: "https://sites.tufts.edu/victoranavian/files/2025/01/Untitled-Project-2-768x614.png",
+    skills: ["SolidWorks parts", "SolidWorks assemblies & mates", "Product teardown", "Function flow charts", "BOM & assembly drawings", "Rendering"],
+    cover: "Images/backdrop.png",
     media: [
-      { type: "image", src: "https://sites.tufts.edu/victoranavian/files/2025/01/Untitled-Project-2-768x614.png", caption: "" }
+      { type: "image", src: "Images/backdrop.png", caption: "Exploded view of the SolidWorks assembly, from the end cap and dough disk to the trigger and plunger rod." }
     ],
-    sections: { summary: "", challenges: "", process: "", outcome: "", takeaways: "" },
+    sections: {
+      summary: "As part of my engineering coursework, I took apart a cookie press, the kitchen tool that pushes dough through a shaped disk, and rebuilt it in SolidWorks. The goal was to understand how the press converts rotational motion into translational motion: squeezing the trigger pivots it, which advances the plunger that pushes the dough out.\n\nThe final CAD assembly captures both how the press works and how it looks, from the trigger mechanism to the ergonomic grip, and is documented with a bill of materials and an assembly drawing.",
+      challenges: "- Mating the mechanism so it actually works. The trigger and plunger parts have to line up precisely in the assembly for the motion to carry through.\n- Replicating the organic shape of the handle. The grip's curved, ergonomic form is much harder to model than simple prismatic parts.\n- Measuring internal parts accurately. Small internal parts had to be measured by hand during the teardown, and small errors show up as soon as parts are mated together.",
+      process: "I started by observing how the press works and making a flow chart of its inputs, outputs, movement, and goal. This identified the functions the design depends on before I took anything apart.\n\nNext, I conducted the teardown, documenting every component and recording how the parts interface and fit together, including the end cap, the grip handle, and the lever and trigger.\n\nI then modeled each part in SolidWorks and assembled the press, using mates to recreate how the parts move against each other, so the assembly itself shows how the mechanism works.\n\nFinally, I created a bill of materials and an assembly drawing, and produced realistic renders of the finished model.",
+      outcome: "The final CAD model captures both the functional and the aesthetic sides of the press, and is documented with a bill of materials and an assembly drawing.\n\nThe project refined my understanding of mechanical motion and ergonomics, and showed how much modeling for manufacturability matters: every part has to fit together realistically.",
+      takeaways: "This project taught me how to run a productive teardown: observing first, documenting every part, and recording how parts interface before trying to rebuild anything.\n\nRebuilding the press in CAD also showed me how a simple consumer product hides careful mechanical and ergonomic decisions, and why accurate measurement and realistic modeling matter when every part has to fit together.",
+      skills: "- 3D part modeling and assembly design in SolidWorks\n- Using assembly mates to show how a mechanism moves\n- Conducting and documenting product teardowns\n- Using function flow charts to identify vital functions\n- Creating bills of materials and assembly drawings\n- Documenting product design decisions\n- Realistic rendering of CAD models"
+    },
     docs: [],
     links: []
   },
