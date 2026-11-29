@@ -234,6 +234,10 @@ footer{padding:28px 0 40px;color:var(--ink-2);font-size:14px}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb[aria-current="true"]{border-color:var(--aqua);opacity:1}
 .thumb:hover{opacity:1}
+.thumb{position:relative}
+.thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.thumb-play{position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(15,12,9,.6);color:#fff;pointer-events:none}
+.thumb-play svg{width:13px;height:13px;margin-left:2px}
 
 .pv-text{padding:0;overflow:hidden}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line);scrollbar-width:thin;position:relative;z-index:1}
@@ -321,7 +325,8 @@ const CONFIG = {
   skills      tools and techniques
   cover       card / carousel image
   media       gallery: { type: "image" | "video" | "youtube", src, caption }
-              video = an .mp4 path; youtube = the video ID only
+              video = an .mp4 path (optional poster: "Images/x.jpg");
+              youtube = the video ID only
   sections    the tabs on the project page. Write plain text:
                 - a blank line starts a new paragraph
                 - lines starting with "- " become bullet points
@@ -333,10 +338,37 @@ const CONFIG = {
 */
 const PROJECTS = [
   {
+    id: "split-flap",
+    title: "Split-Flap Display",
+    date: "2026-09",
+    priority: 1,
+    featured: true,
+    summary: "A 24-module mechanical split-flap display driven by an ESP32, shift registers, and stepper motors, with hall-effect homing on every module, built on a tight budget of about $250.",
+    industries: ["Work in progress", "Mechatronics", "Consumer products"],
+    skills: ["ESP32 / C++", "Stepper motors", "74HC595 shift registers", "Timer interrupts (ISR)", "Hall-effect sensing", "Laser cutting & 3D printing"],
+    cover: "Images/splitflap1.jpg",
+    media: [
+      { type: "video", src: "Images/splitflapvid2.mp4", caption: "Typing a message on the laptop sends both prototype modules flipping at the same time." },
+      { type: "video", src: "Images/splitflapvid1.mp4", caption: "A single module cycling through its flaps, driven by a 28BYJ-48 stepper motor." },
+      { type: "image", src: "Images/splitflap1.jpg", caption: "Two prototype modules with the ESP32, 74HC595 shift register, and ULN2003 driver boards." },
+      { type: "image", src: "Images/splitflap2.png", caption: "CAD model of one module: laser-cut plywood housing around the flap spool." }
+    ],
+    sections: {
+      summary: "This is an ongoing project to build a mechanical split-flap display, the kind of flipping-letter sign once found in train stations and airports. Each character is its own module: a stepper motor turns a spool of flaps until the right one falls into view.\n\nThe goal is 24 modules controlled together from a single ESP32. That means driving 24 stepper motors with precise timing, knowing where every spool is, and keeping the whole system within a safe power budget. All of this has to fit a real budget constraint: about $250 so far, covering parts for all 24 modules. So far, two prototype modules flip together on command.",
+      challenges: "- Hardware and software integration at scale. Controlling 24 motors from one microcontroller doesn't fit in its pins, so partway through I switched from I2C to a serial bus feeding shift registers and rebuilt how the software talks to the hardware.\n- Choosing the right data structures. Each motor has to be queued and run in the right order, so a command for one character never moves the wrong module or gets lost, and a waiting motor starts as soon as there's room for it.\n- Running motors concurrently. Every motor energized at once adds current draw, so I had to balance speed against the maximum current pulled from the wall and size up the power bus and wire gauge for the combined current.\n- Timing precision. The steppers need tightly timed coil sequences, and ordinary loop timing builds up error over time, so stepping needed a hardware timer and the modules needed a way to recalibrate.\n- Position awareness. Stepper motors don't know where they are, so every module needs a calibration sequence to find its home position.\n- Budget. With about $250 for all 24 modules, every part choice had to be weighed against cost.\n- Packaging. Spool size, flap count, flap material, motors, drivers, and sensors all have to fit inside a compact housing that can be tiled 24 times.",
+      process: "I started by researching existing split-flap displays to understand how they work and where they spend their money, then set out to reach similar results on a tight budget of about $250 for the whole display.\n\nEach module uses a 28BYJ-48 stepper motor driven by a ULN2003 driver board, which takes four coil inputs plus two power pins. To understand the motors at a low level, I studied how energizing the coils in sequence moves the rotor one step at a time. Instead of wiring every coil to its own ESP32 pin, I drive the coils through daisy-chained 74HC595 shift registers. I first tried I2C, then switched to a serial bus that shifts data straight into the registers. The motor states are packed into unsigned 8-bit integers (uint8_t), so each byte holds the coil pattern for two motors, and the bytes are shifted out to the registers on every step.\n\nBecause the coil patterns have to change at precise intervals, stepping runs inside a hardware timer interrupt (ISR) rather than the main loop. On each tick, the ISR advances the active motors, builds the next set of bytes, and shifts them out. Each motor is an object whose variables describe its state. Motors wait in a queue, and from its current state each motor works out how far it has to spin to reach its target angle. Once a motor reaches its position it stops running, and the next motor in the queue is allowed to start.\n\nTesting concurrency meant exploring the physical limits of running motors in tandem. Each additional active motor adds current draw, so I worked out how many can run at once within the maximum current pulled from the wall, and planned larger power buses and thicker-gauge wire to carry the combined current safely. As a next step, a 5 V, 5 A buck converter will let more motors run at once from the same power supply.\n\nTo give each module a sense of position, I added an HW-477 hall-effect sensor and a small neodymium magnet on the spool. In a calibration sequence, each motor turns until its sensor sees the magnet, which sets a known home position that later moves count from and clears out any timing error that has built up.\n\nThe housing is laser-cut plywood with 3D-printed flaps. Designing it meant trading off spool diameter, number of flaps, and flap material and thickness against how cleanly the flaps fall, then packaging the motor, driver board, and hall-effect sensor so each module stays compact enough to tile 24 times.",
+      outcome: "The project is still in progress. So far:\n\n- Two prototype modules flip together on command, sent from a laptop.\n- Stepping runs from a timer interrupt, with motor states shifted out to 74HC595 shift registers.\n- A hall-effect calibration sequence gives each module a known home position.\n- Motors are queued so that a waiting motor starts as soon as a running one reaches its target.\n- About $250 has been spent on parts for all 24 modules.\n\nNext steps are adding a 5 V, 5 A buck converter so more motors can run at once on the same power supply, scaling up from two modules to 24, and finishing the full display.",
+      takeaways: "This project has taught me how much changes when a design goes from one motor to dozens. Decisions that don't matter for a single module, like how pins are allocated, how timing is handled, and how much current flows, become the hardest parts of the system at scale.\n\nIt has also deepened my understanding of embedded programming at a low level, from bit-level motor control to interrupt-driven timing, and shown me how much careful mechanical packaging and budgeting go into a project that looks simple from the outside.",
+      skills: "- Low-level stepper motor control and coil sequencing\n- Bit manipulation with uint8_t and shift-register output (74HC595)\n- Interrupt-driven timing with hardware timers (ISR)\n- Queue-based scheduling of motor objects and their states\n- Switching from I2C to a serial bus for shift-register control\n- Power budgeting, current limits, and wire sizing\n- Designing within a fixed budget\n- Hall-effect sensor homing and calibration\n- Mechanical packaging with laser-cut and 3D-printed parts"
+    },
+    docs: [],
+    links: []
+  },
+  {
     id: "solar-vehicle",
     title: "Tufts Solar Vehicle Project",
     date: "2026-02",
-    priority: 4,
+    priority: 5,
     featured: false,
     summary: "Carbon fiber parts fabrication for Tufts’ student-built solar car, where every gram counts toward the efficiency of a road-legal vehicle.",
     industries: ["Automotive", "Composites"],
@@ -353,7 +385,7 @@ const PROJECTS = [
     id: "assistive-hackathon",
     title: "Assistive Technology Hackathon",
     date: "2023-04",
-    priority: 2,
+    priority: 3,
     featured: true,
     award: "Most Innovative award",
     role: "Mechanical Lead",
@@ -372,7 +404,7 @@ const PROJECTS = [
     id: "rc-robot",
     title: "Remotely Controlled Robot",
     date: "2025-12",
-    priority: 1,
+    priority: 2,
     featured: true,
     summary: "A web-controlled robot that drives in all directions, carries a payload of up to 1 kg, and senses the load's weight with a strain gauge and LED feedback.",
     industries: ["Robotics", "Mechatronics"],
@@ -404,7 +436,7 @@ const PROJECTS = [
     id: "distortion-pedal",
     title: "Distortion Pedal (Electra clone)",
     date: "2025-10",
-    priority: 4,
+    priority: 5,
     featured: false,
     summary: "Built a guitar distortion pedal based on the classic Electra circuit, from circuit assembly to enclosure.",
     industries: ["Electronics", "Consumer products"],
@@ -421,7 +453,7 @@ const PROJECTS = [
     id: "cookie-dispenser",
     title: "Cookie Dispenser",
     date: "2025-01",
-    priority: 3,
+    priority: 4,
     featured: true,
     summary: "A mechanical cookie dispenser, taken from concept through design and build.",
     industries: ["Consumer products", "CAD"],
@@ -438,7 +470,7 @@ const PROJECTS = [
     id: "gumball-cad",
     title: "Gumball Machine CAD Project",
     date: "2023-05",
-    priority: 6,
+    priority: 7,
     featured: false,
     summary: "A complete gumball machine modeled in CAD as a multi-part assembly.",
     industries: ["Consumer products", "CAD"],
@@ -713,7 +745,7 @@ const SLIDE_SECONDS = 5;
 
   function mediaHTML(m){
     if (!m) return "";
-    if (m.type === "video") return `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`;
+    if (m.type === "video") return `<video src="${esc(m.src)}${m.poster ? "" : "#t=0.1"}"${m.poster ? ` poster="${esc(m.poster)}"` : ""} controls playsinline preload="metadata"></video>`;
     if (m.type === "youtube") return `<iframe src="https://www.youtube-nocookie.com/embed/${esc(m.src)}" title="${esc(m.caption || "Project video")}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     return `<img src="${esc(m.src)}" alt="${esc(m.caption || cur.title)}" onerror="this.remove()">`;
   }
@@ -778,7 +810,7 @@ const SLIDE_SECONDS = 5;
   function renderThumbs(){
     $("#thumbs").innerHTML = mediaOf(cur).map((m,j) => `
       <button type="button" class="thumb" data-i="${j}" aria-label="Show item ${j+1}${m.caption ? ": "+esc(m.caption) : ""}">
-        ${m.type === "image" ? `<img src="${esc(m.src)}" alt="" loading="lazy">` : m.type === "youtube" ? `<img src="https://img.youtube.com/vi/${esc(m.src)}/mqdefault.jpg" alt="">` : "Video"}
+        ${m.type === "image" ? `<img src="${esc(m.src)}" alt="" loading="lazy">` : m.type === "youtube" ? `<img src="https://img.youtube.com/vi/${esc(m.src)}/mqdefault.jpg" alt="">` : `${m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<video src="${esc(m.src)}#t=0.5" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`}<span class="thumb-play" aria-hidden="true">${PLAY_ICON}</span>`}
       </button>`).join("");
   }
 
