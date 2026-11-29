@@ -115,6 +115,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip{display:inline-block;font:600 12.5px/1 var(--sans);padding:6px 11px;border-radius:999px;white-space:nowrap}
 .chip-ind{background:var(--aqua-soft);color:var(--aqua-ink)}
 .chip-skill{background:var(--clay-soft);color:var(--clay-ink)}
+.chip-status{color:#0b3d52;background:linear-gradient(180deg,#dff4fb,#8fd7f0);border:1px solid #5bb8d8;box-shadow:inset 0 1px 0 rgba(255,255,255,.8);font-weight:700}
 .chip-award{color:#5b3a00;background:linear-gradient(180deg,#ffe9a8,#f2c35c);border:1px solid #d9a53a;box-shadow:inset 0 1px 0 rgba(255,255,255,.8);font-weight:700}
 
 /* Sections */
@@ -138,7 +139,7 @@ section.block{padding:clamp(48px,7vw,88px) 0}
 .slide > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .slide:hover > img{transform:scale(1.03)}
 .slide::after{content:"";position:absolute;inset:0;background:var(--scrim)}
-.slide-award{position:absolute;left:16px;top:16px;z-index:2}
+.ribbons.slide-award{left:16px;top:16px}
 .slide-cap{
   position:relative;z-index:2;margin:14px;padding:18px 20px;width:calc(100% - 28px);border-radius:18px;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
@@ -165,7 +166,7 @@ section.block{padding:clamp(48px,7vw,88px) 0}
 .card:hover{border-color:color-mix(in srgb,var(--aqua) 45%,transparent);box-shadow:0 14px 34px var(--glow)}
 .card-media{position:relative;aspect-ratio:4/3;background:var(--sand);overflow:hidden}
 .card-media img{width:100%;height:100%;object-fit:cover}
-.card-media .chip-award{position:absolute;left:12px;top:12px}
+.ribbons{position:absolute;left:12px;top:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
 .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card h3{margin:0;font:500 21px/1.2 var(--serif)}
@@ -210,7 +211,7 @@ footer{padding:28px 0 40px;color:var(--ink-2);font-size:14px}
 .stage .round{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
 .stage .prev{left:12px}
 .stage .next{right:12px}
-.stage .play{top:auto;bottom:12px;left:12px;transform:none;width:40px;height:40px;z-index:2}
+.stage .play{top:12px;bottom:auto;left:12px;transform:none;width:40px;height:40px;z-index:2}
 .stage .play svg{width:18px;height:18px}
 .stage .full{top:12px;right:12px;left:auto;transform:none;width:40px;height:40px}
 .stage .full svg{width:18px;height:18px}
@@ -227,6 +228,7 @@ footer{padding:28px 0 40px;color:var(--ink-2);font-size:14px}
 .panel .skill-chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 18px}
 .stage-media > *{animation:fadeIn .5s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.stage.is-video .counter{bottom:auto;top:18px;right:62px}
 .counter{position:absolute;right:12px;bottom:12px;z-index:2;font:700 13px/1 var(--sans);padding:7px 11px;border-radius:999px;color:var(--ink);background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .caption{margin:10px 2px 12px;color:var(--ink-2);font-size:14.5px;line-height:1.4;min-height:2.8em}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
@@ -320,12 +322,15 @@ const CONFIG = {
   featured    true puts it in the Featured carousel at the top
   hidden      true removes it from the site without deleting it
   award       optional gold ribbon, e.g. "Most Innovative award"
+  status      optional blue ribbon, e.g. "Work in progress"
   summary     1-2 sentence teaser for the cards
   industries  drive the filter buttons (keep names short and consistent)
   skills      tools and techniques
   cover       card / carousel image
   media       gallery: { type: "image" | "video" | "youtube", src, caption }
-              video = an .mp4 path (optional poster: "Images/x.jpg");
+              optional thumb: "Images/x.jpg" sets that item's thumbnail
+              (and the still shown before a video plays)
+              video = an .mp4 path
               youtube = the video ID only
   sections    the tabs on the project page. Write plain text:
                 - a blank line starts a new paragraph
@@ -343,8 +348,9 @@ const PROJECTS = [
     date: "2026-09",
     priority: 1,
     featured: true,
+    status: "Work in progress",
     summary: "A 24-module mechanical split-flap display driven by an ESP32, shift registers, and stepper motors, with hall-effect homing on every module, built on a tight budget of about $250.",
-    industries: ["Work in progress", "Mechatronics", "Consumer products"],
+    industries: ["Mechatronics", "Consumer products"],
     skills: ["ESP32 / C++", "Stepper motors", "74HC595 shift registers", "Timer interrupts (ISR)", "Hall-effect sensing", "Laser cutting & 3D printing"],
     cover: "Images/splitflap1.jpg",
     media: [
@@ -354,7 +360,7 @@ const PROJECTS = [
       { type: "image", src: "Images/splitflap2.png", caption: "CAD model of one module: laser-cut plywood housing around the flap spool." }
     ],
     sections: {
-      summary: "This is an ongoing project to build a mechanical split-flap display, the kind of flipping-letter sign once found in train stations and airports. Each character is its own module: a stepper motor turns a spool of flaps until the right one falls into view.\n\nThe goal is 24 modules controlled together from a single ESP32. That means driving 24 stepper motors with precise timing, knowing where every spool is, and keeping the whole system within a safe power budget. All of this has to fit a real budget constraint: about $250 so far, covering parts for all 24 modules. So far, two prototype modules flip together on command.",
+      summary: "This is an ongoing project to build a mechanical split-flap display, the kind of flipping-letter sign once found in train stations and airports. Each character is its own module: a stepper motor turns a spool of flaps until the right one falls into view.\n\nThe goal is 24 modules controlled together from a single ESP32. That means driving 24 stepper motors with precise timing, knowing where every spool is, and keeping the whole system within a safe power budget. All of this has to fit a real budget constraint: about $250 for the parts for all 24 modules. So far, two prototype modules flip together on command.",
       challenges: "- Hardware and software integration at scale. Controlling 24 motors from one microcontroller doesn't fit in its pins, so partway through I switched from I2C to a serial bus feeding shift registers and rebuilt how the software talks to the hardware.\n- Choosing the right data structures. Each motor has to be queued and run in the right order, so a command for one character never moves the wrong module or gets lost, and a waiting motor starts as soon as there's room for it.\n- Running motors concurrently. Every motor energized at once adds current draw, so I had to balance speed against the maximum current pulled from the wall and size up the power bus and wire gauge for the combined current.\n- Timing precision. The steppers need tightly timed coil sequences, and ordinary loop timing builds up error over time, so stepping needed a hardware timer and the modules needed a way to recalibrate.\n- Position awareness. Stepper motors don't know where they are, so every module needs a calibration sequence to find its home position.\n- Budget. With about $250 for all 24 modules, every part choice had to be weighed against cost.\n- Packaging. Spool size, flap count, flap material, motors, drivers, and sensors all have to fit inside a compact housing that can be tiled 24 times.",
       process: "I started by researching existing split-flap displays to understand how they work and where they spend their money, then set out to reach similar results on a tight budget of about $250 for the whole display.\n\nEach module uses a 28BYJ-48 stepper motor driven by a ULN2003 driver board, which takes four coil inputs plus two power pins. To understand the motors at a low level, I studied how energizing the coils in sequence moves the rotor one step at a time. Instead of wiring every coil to its own ESP32 pin, I drive the coils through daisy-chained 74HC595 shift registers. I first tried I2C, then switched to a serial bus that shifts data straight into the registers. The motor states are packed into unsigned 8-bit integers (uint8_t), so each byte holds the coil pattern for two motors, and the bytes are shifted out to the registers on every step.\n\nBecause the coil patterns have to change at precise intervals, stepping runs inside a hardware timer interrupt (ISR) rather than the main loop. On each tick, the ISR advances the active motors, builds the next set of bytes, and shifts them out. Each motor is an object whose variables describe its state. Motors wait in a queue, and from its current state each motor works out how far it has to spin to reach its target angle. Once a motor reaches its position it stops running, and the next motor in the queue is allowed to start.\n\nTesting concurrency meant exploring the physical limits of running motors in tandem. Each additional active motor adds current draw, so I worked out how many can run at once within the maximum current pulled from the wall, and planned larger power buses and thicker-gauge wire to carry the combined current safely. As a next step, a 5 V, 5 A buck converter will let more motors run at once from the same power supply.\n\nTo give each module a sense of position, I added an HW-477 hall-effect sensor and a small neodymium magnet on the spool. In a calibration sequence, each motor turns until its sensor sees the magnet, which sets a known home position that later moves count from and clears out any timing error that has built up.\n\nThe housing is laser-cut plywood with 3D-printed flaps. Designing it meant trading off spool diameter, number of flaps, and flap material and thickness against how cleanly the flaps fall, then packaging the motor, driver board, and hall-effect sensor so each module stays compact enough to tile 24 times.",
       outcome: "The project is still in progress. So far:\n\n- Two prototype modules flip together on command, sent from a laptop.\n- Stepping runs from a timer interrupt, with motor states shifted out to 74HC595 shift registers.\n- A hall-effect calibration sequence gives each module a known home position.\n- Motors are queued so that a waiting motor starts as soon as a running one reaches its target.\n- About $250 has been spent on parts for all 24 modules.\n\nNext steps are adding a 5 V, 5 A buck converter so more motors can run at once on the same power supply, scaling up from two modules to 24, and finishing the full display.",
@@ -669,6 +675,9 @@ const SLIDE_SECONDS = 5;
   $("#footer-text").textContent = `© ${new Date().getFullYear()} ${CONFIG.name}`;
 
   /* ---------- Featured carousel ---------- */
+  const ribbons = (p, cls = "") => (p.status || p.award)
+    ? `<span class="ribbons ${cls}">${p.status ? `<span class="chip chip-status">${esc(p.status)}</span>` : ""}${p.award ? `<span class="chip chip-award">${esc(p.award)}</span>` : ""}</span>`
+    : "";
   const featured = byPriority(visible.filter(p => p.featured));
   const car = $("#carousel");
   if (!featured.length) $("#featured").remove();
@@ -676,7 +685,7 @@ const SLIDE_SECONDS = 5;
     car.innerHTML = featured.map(p => `
       <a class="slide" href="#${esc(p.id)}" aria-label="${esc(p.title)}">
         ${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-        ${p.award ? `<span class="chip chip-award slide-award">${esc(p.award)}</span>` : ""}
+        ${ribbons(p, "slide-award")}
         <div class="slide-cap">
           <h3>${esc(p.title)}</h3>
           <p>${esc(p.summary)}</p>
@@ -720,7 +729,7 @@ const SLIDE_SECONDS = 5;
       <a class="card" href="#${esc(p.id)}">
         <div class="card-media">
           ${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-          ${p.award ? `<span class="chip chip-award">${esc(p.award)}</span>` : ""}
+          ${ribbons(p)}
         </div>
         <div class="card-body">
           <div class="card-top"><h3>${esc(p.title)}</h3><time datetime="${esc(p.date)}">${fmtDate(p.date)}</time></div>
@@ -745,7 +754,8 @@ const SLIDE_SECONDS = 5;
 
   function mediaHTML(m){
     if (!m) return "";
-    if (m.type === "video") return `<video src="${esc(m.src)}${m.poster ? "" : "#t=0.1"}"${m.poster ? ` poster="${esc(m.poster)}"` : ""} controls playsinline preload="metadata"></video>`;
+    const still = m.thumb || m.poster;
+    if (m.type === "video") return `<video src="${esc(m.src)}${still ? "" : "#t=0.1"}"${still ? ` poster="${esc(still)}"` : ""} controls playsinline preload="metadata"></video>`;
     if (m.type === "youtube") return `<iframe src="https://www.youtube-nocookie.com/embed/${esc(m.src)}" title="${esc(m.caption || "Project video")}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     return `<img src="${esc(m.src)}" alt="${esc(m.caption || cur.title)}" onerror="this.remove()">`;
   }
@@ -789,6 +799,7 @@ const SLIDE_SECONDS = 5;
     mIdx = (i + media.length) % media.length;
     const sm = $("#stage-media");
     sm.innerHTML = mediaHTML(media[mIdx]);
+    $("#stage").classList.toggle("is-video", media[mIdx].type === "video");
     sm.classList.remove("from-next","from-prev");
     if (media.length > 1 && prevIdx !== mIdx){
       const fwd = i > prevIdx || (prevIdx === media.length - 1 && mIdx === 0 && i !== prevIdx - 1);
@@ -807,10 +818,17 @@ const SLIDE_SECONDS = 5;
     bar.classList.remove("run"); void bar.offsetWidth;
     if (playing && many && media[mIdx].type === "image") bar.classList.add("run");
   }
+  function thumbHTML(m){
+    const pic = m.thumb || m.poster;
+    const play = `<span class="thumb-play" aria-hidden="true">${PLAY_ICON}</span>`;
+    if (m.type === "image") return `<img src="${esc(pic || m.src)}" alt="" loading="lazy">`;
+    if (m.type === "youtube") return `<img src="${esc(pic || `https://img.youtube.com/vi/${m.src}/mqdefault.jpg`)}" alt="">` + play;
+    return (pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : `<video src="${esc(m.src)}#t=0.5" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`) + play;
+  }
   function renderThumbs(){
     $("#thumbs").innerHTML = mediaOf(cur).map((m,j) => `
       <button type="button" class="thumb" data-i="${j}" aria-label="Show item ${j+1}${m.caption ? ": "+esc(m.caption) : ""}">
-        ${m.type === "image" ? `<img src="${esc(m.src)}" alt="" loading="lazy">` : m.type === "youtube" ? `<img src="https://img.youtube.com/vi/${esc(m.src)}/mqdefault.jpg" alt="">` : `${m.poster ? `<img src="${esc(m.poster)}" alt="" loading="lazy">` : `<video src="${esc(m.src)}#t=0.5" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>`}<span class="thumb-play" aria-hidden="true">${PLAY_ICON}</span>`}
+        ${thumbHTML(m)}
       </button>`).join("");
   }
 
@@ -850,7 +868,7 @@ const SLIDE_SECONDS = 5;
     playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.title = `${p.title} | ${CONFIG.name}`;
     $("#pv-title").textContent = p.title;
-    $("#pv-meta").innerHTML = `<time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>${p.role ? `<span class="chip chip-skill">${esc(p.role)}</span>` : ""}${p.award ? `<span class="chip chip-award">${esc(p.award)}</span>` : ""}${chipList(p.industries,"chip-ind")}`;
+    $("#pv-meta").innerHTML = `<time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>${p.role ? `<span class="chip chip-skill">${esc(p.role)}</span>` : ""}${p.status ? `<span class="chip chip-status">${esc(p.status)}</span>` : ""}${p.award ? `<span class="chip chip-award">${esc(p.award)}</span>` : ""}${chipList(p.industries,"chip-ind")}`;
     renderThumbs(); showMedia(0); renderTabs();
     const extra = [];
     if ((p.links||[]).length) extra.push(`<div class="links">${p.links.map(l => `<a class="btn btn-glass" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>`);
